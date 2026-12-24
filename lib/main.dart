@@ -95,13 +95,13 @@ class AccountingApp extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 64,
+        height: 56,
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.surfaceMuted,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w600
                 : FontWeight.w400,
@@ -307,6 +307,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 48,
         title: Text(['账单', '图表', '我的'][page]),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
@@ -352,17 +353,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               color: AppColors.ink,
               elevation: 4,
               shadowColor: const Color(0x40000000),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: edit,
                 onLongPress: _createAutoRule,
                 child: const SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: Icon(Icons.add, size: 26, color: Colors.white),
+                  width: 50,
+                  height: 50,
+                  child: Icon(Icons.add, size: 24, color: Colors.white),
                 ),
               ),
             )
@@ -387,7 +386,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  /// 构建账单首页主体：月度汇总卡与按日分组的流水卡片。
+  /// 构建账单首页主体：紧凑型月度汇总卡与高密度按日分组流水卡片。
   Widget _buildLedgerBody(
     int expense,
     int income,
@@ -395,10 +394,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   ) {
     final balance = income - expense;
     return ListView(
-      padding: const EdgeInsets.only(top: 12, bottom: 92),
+      padding: const EdgeInsets.only(top: 8, bottom: 80),
       children: [
         AppSectionCard(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.fromLTRB(14, 10, 12, 12),
+          radius: 12,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -409,32 +410,44 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     onTap: _pickMonth,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 4,
+                        horizontal: 2,
+                        vertical: 2,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${month.year}年${month.month}月',
+                            '${month.year}年${month.month}月支出',
                             style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                               color: AppColors.ink,
                             ),
                           ),
                           const SizedBox(width: 2),
                           const Icon(
                             Icons.keyboard_arrow_down_rounded,
-                            size: 18,
+                            size: 17,
                             color: AppColors.inkSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  if (!_isCurrentMonth) ...[
-                    const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                  _monthNavCircle(
+                    icon: Icons.chevron_left,
+                    tooltip: '上个月',
+                    onTap: () => _shiftMonth(-1),
+                  ),
+                  const SizedBox(width: 6),
+                  _monthNavCircle(
+                    icon: Icons.chevron_right,
+                    tooltip: '下个月',
+                    onTap: () => _shiftMonth(1),
+                  ),
+                  const Spacer(),
+                  if (!_isCurrentMonth)
                     InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: _jumpToCurrentMonth,
@@ -450,101 +463,102 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         child: const Text(
                           '回本月',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
                     ),
-                  ],
-                  const Spacer(),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: '上个月',
-                    onPressed: () => _shiftMonth(-1),
-                    icon: const Icon(Icons.chevron_left, size: 22),
-                  ),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: '下个月',
-                    onPressed: () => _shiftMonth(1),
-                    icon: const Icon(Icons.chevron_right, size: 22),
-                  ),
                 ],
               ),
-              const SizedBox(height: 6),
-              const Text(
-                '本月支出',
-                style: TextStyle(fontSize: 12.5, color: AppColors.inkSecondary),
-              ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  '¥${formatMoney(expense)}',
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.expense,
-                    fontFeatures: tabularNumbers,
-                    letterSpacing: -0.5,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: '¥ ',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.expense,
+                        ),
+                      ),
+                      TextSpan(
+                        text: formatMoney(expense),
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.expense,
+                          fontFeatures: tabularNumbers,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Divider(height: 1),
-              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          '本月收入',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.inkSecondary,
-                          ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: '本月收入 ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                            TextSpan(
+                              text: '¥${formatMoney(income)}',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.income,
+                                fontFeatures: tabularNumbers,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '¥${formatMoney(income)}',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.income,
-                            fontFeatures: tabularNumbers,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          '本月结余',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.inkSecondary,
-                          ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: '本月结余 ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                            TextSpan(
+                              text: '¥${formatMoney(balance)}',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.ink,
+                                fontFeatures: tabularNumbers,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '¥${formatMoney(balance)}',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.ink,
-                            fontFeatures: tabularNumbers,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -585,10 +599,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         for (final group in groups.entries) ...[
           _buildDayHeader(group.key, group.value),
           AppSectionCard(
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            radius: 12,
             child: Column(
               children: [
                 for (var i = 0; i < group.value.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, indent: 68),
+                  if (i > 0)
+                    const Divider(height: 0.5, thickness: 0.5, indent: 58),
                   _buildTransactionTile(group.value[i]),
                 ],
               ],
@@ -598,6 +615,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ],
     );
   }
+
+  /// 月份切换的紧凑圆形箭头按钮。
+  Widget _monthNavCircle({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) => Tooltip(
+    message: tooltip,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceMuted,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 17, color: AppColors.inkSecondary),
+      ),
+    ),
+  );
 
   /// 构建单个日期分组头，展示友好日期与当日收支摘要。
   Widget _buildDayHeader(String isoDate, List<Map<String, Object?>> items) {
@@ -613,7 +652,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (dayIncome > 0) '收 ¥${formatMoney(dayIncome)}',
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 5),
       child: Row(
         children: [
           Expanded(
@@ -623,7 +662,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Text(
                 formatGroupDate(date),
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.inkSecondary,
                 ),
@@ -638,7 +677,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Text(
                 summaryParts.join('  '),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11.5,
                   color: AppColors.inkTertiary,
                   fontFeatures: tabularNumbers,
                 ),
@@ -650,7 +689,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  /// 构建单条流水的左滑编辑/删除与展示行。
+  /// 构建单条流水的左滑编辑/删除与紧凑展示行。
   Widget _buildTransactionTile(Map<String, Object?> row) {
     final isExpense = row['type'] == 'expense';
     final noteText = row['note'] as String;
@@ -678,68 +717,87 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ),
       child: Material(
         color: AppColors.surface,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 2,
-          ),
-          leading: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: Color(row['color'] as int),
-                child: categoryIcon(row, color: Colors.white, size: 20),
-              ),
-              if (isPureAutoEntry(row))
-                Positioned(
-                  right: -3,
-                  top: -3,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.border, width: 0.8),
-                    ),
-                    child: const Icon(
-                      Icons.alarm,
-                      size: 12,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          title: Text(
-            row['category_name'] as String,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: AppColors.ink,
-            ),
-          ),
-          subtitle: noteText.isEmpty
-              ? null
-              : Text(
-                  noteText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.inkSecondary,
-                  ),
-                ),
-          trailing: Text(
-            '${isExpense ? '-' : '+'}¥${formatMoney(row['amount_cents'] as int)}',
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w600,
-              fontFeatures: tabularNumbers,
-              color: isExpense ? AppColors.expense : AppColors.income,
-            ),
-          ),
+        child: InkWell(
           onTap: () => edit(row),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: Color(row['color'] as int),
+                      child: categoryIcon(row, color: Colors.white, size: 18),
+                    ),
+                    if (isPureAutoEntry(row))
+                      Positioned(
+                        right: -3,
+                        top: -3,
+                        child: Container(
+                          padding: const EdgeInsets.all(1.5),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.border,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.alarm,
+                            size: 11,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        row['category_name'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      if (noteText.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          noteText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '${isExpense ? '-' : '+'}¥${formatMoney(row['amount_cents'] as int)}',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: tabularNumbers,
+                    color: isExpense ? AppColors.expense : AppColors.income,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
